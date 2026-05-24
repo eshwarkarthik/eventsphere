@@ -1,0 +1,61 @@
+-- USERS TABLE
+CREATE TABLE IF NOT EXISTS users (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL,
+  email TEXT UNIQUE NOT NULL,
+  password TEXT NOT NULL,
+  role TEXT NOT NULL,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+-- EVENTS TABLE
+CREATE TABLE IF NOT EXISTS events (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  title TEXT NOT NULL,
+  description TEXT,
+  venue TEXT NOT NULL,
+  date TEXT NOT NULL,
+  time TEXT NOT NULL,
+  capacity INTEGER NOT NULL,
+  available_seats INTEGER NOT NULL,
+  ticket_price REAL NOT NULL,
+  organizer_id INTEGER,
+  status TEXT DEFAULT 'Upcoming',
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (organizer_id) REFERENCES users(id)
+);
+
+-- TICKETS TABLE
+CREATE TABLE IF NOT EXISTS tickets (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL,
+  event_id INTEGER NOT NULL,
+  ticket_id TEXT UNIQUE NOT NULL,
+  booking_status TEXT DEFAULT 'Confirmed',
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (user_id) REFERENCES users(id),
+  FOREIGN KEY (event_id) REFERENCES events(id)
+);
+
+-- CHECKINS TABLE
+CREATE TABLE IF NOT EXISTS checkins (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  attendee_id INTEGER,
+  event_id INTEGER,
+  checkin_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (attendee_id) REFERENCES users(id),
+  FOREIGN KEY (event_id) REFERENCES events(id)
+);
+
+-- PAYMENTS TABLE
+CREATE TABLE IF NOT EXISTS payments (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER,
+  ticket_id INTEGER,
+  amount REAL NOT NULL,
+  payment_status TEXT DEFAULT 'Completed',
+  transaction_id TEXT,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (user_id) REFERENCES users(id),
+  FOREIGN KEY (ticket_id) REFERENCES tickets(id)
+);
